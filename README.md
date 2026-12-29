@@ -1,6 +1,6 @@
 # Marketplace
 
-A local classifieds and marketplace web application built with **Laravel 13** and **Bootstrap 5**, allowing users to browse, filter, and post product and service listings by category and location.
+A local classifieds and marketplace web application built with **Laravel 13**  allowing users to browse, filter, and post product and service listings by category and location.
 
 ---
 
@@ -164,7 +164,7 @@ flowchart LR
     Routes -->|"public & auth routes"| ListCtrl["ListingController"]
     AuthCtrl -->|"Eloquent ORM"| Models["Models (User, Listing, Taxonomy)"]
     ListCtrl -->|"Eloquent ORM"| Models
-    Models -->|"SQL Queries"| DB[("SQLite / MySQL")]
+    Models -->|"SQL Queries"| DB[("MySQL")]
     AuthCtrl -->|"Blade Render"| Views["resources/views/*"]
     ListCtrl -->|"Blade Render"| Views
     Views -->|"HTML Response"| Browser

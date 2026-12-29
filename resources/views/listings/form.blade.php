@@ -1,22 +1,30 @@
 @extends('layouts.app')
 @section('content')
-<form method="POST" class="col-lg-7 mx-auto"
+<form method="POST" class="max-w-2xl mx-auto bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8 space-y-4"
       action="{{ $listing->exists ? route('listings.update', $listing) : route('listings.store') }}">
     @csrf
     @if ($listing->exists) @method('PUT') @endif
-    <h3>{{ $listing->exists ? 'Edit' : 'Add' }} listing</h3>
+    <h3 class="text-2xl font-bold text-slate-900">{{ $listing->exists ? 'Edit' : 'Add' }} listing</h3>
 
-    <label class="form-label">Listing type</label>
-    <select name="type" class="form-select mb-2" required>
-        <option value="product" @selected(old('type', $listing->type) == 'product')>Product</option>
-        <option value="service" @selected(old('type', $listing->type) == 'service')>Service</option>
-    </select>
+    <div>
+        <label class="block text-sm font-medium text-slate-700 mb-1">Listing type</label>
+        <select name="type" class="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-600 focus:border-teal-600" required>
+            <option value="product" @selected(old('type', $listing->type) == 'product')>Product</option>
+            <option value="service" @selected(old('type', $listing->type) == 'service')>Service</option>
+        </select>
+    </div>
 
-    <label class="form-label">Name</label>
-    <input name="name" class="form-control mb-2" value="{{ old('name', $listing->name) }}" required>
+    <div>
+        <label class="block text-sm font-medium text-slate-700 mb-1">Name</label>
+        <input name="name" class="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-600 focus:border-teal-600"
+               value="{{ old('name', $listing->name) }}" required>
+    </div>
 
-    <label class="form-label">Description</label>
-    <textarea name="description" class="form-control mb-2" rows="4" required>{{ old('description', $listing->description) }}</textarea>
+    <div>
+        <label class="block text-sm font-medium text-slate-700 mb-1">Description</label>
+        <textarea name="description" class="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-600 focus:border-teal-600"
+                  rows="4" required>{{ old('description', $listing->description) }}</textarea>
+    </div>
 
     @foreach ([
         ['category_id', 'Category', $categories, null],
@@ -26,20 +34,29 @@
         ['city_id', 'City', $cities, 'state_id'],
         ['area_id', 'Area', $areas, 'city_id'],
     ] as [$field, $label, $options, $parent])
-        <label class="form-label">{{ $label }}</label>
-        <select name="{{ $field }}" class="form-select mb-2" data-parent="{{ $parent }}" required>
-            <option value="">Select {{ strtolower($label) }}</option>
-            @foreach ($options as $option)
-                <option value="{{ $option->id }}" data-of="{{ $parent ? $option->$parent : '' }}"
-                    @selected(old($field, $listing->$field) == $option->id)>{{ $option->name }}</option>
-            @endforeach
-        </select>
+        <div>
+            <label class="block text-sm font-medium text-slate-700 mb-1">{{ $label }}</label>
+            <select name="{{ $field }}" class="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-600 focus:border-teal-600"
+                    data-parent="{{ $parent }}" required>
+                <option value="">Select {{ strtolower($label) }}</option>
+                @foreach ($options as $option)
+                    <option value="{{ $option->id }}" data-of="{{ $parent ? $option->$parent : '' }}"
+                        @selected(old($field, $listing->$field) == $option->id)>{{ $option->name }}</option>
+                @endforeach
+            </select>
+        </div>
     @endforeach
 
-    <label class="form-label">Price (₹)</label>
-    <input type="number" name="price" min="0" step="0.01" class="form-control mb-3" value="{{ old('price', $listing->price) }}" required>
+    <div>
+        <label class="block text-sm font-medium text-slate-700 mb-1">Price (₹)</label>
+        <input type="number" name="price" min="0" step="0.01"
+               class="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-600 focus:border-teal-600"
+               value="{{ old('price', $listing->price) }}" required>
+    </div>
 
-    <button class="btn btn-dark w-100">Save</button>
+    <button class="w-full bg-teal-700 hover:bg-teal-800 text-white font-semibold py-2.5 px-4 rounded-lg transition cursor-pointer">
+        Save
+    </button>
 </form>
 
 <script>
