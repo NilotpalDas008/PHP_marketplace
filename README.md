@@ -85,11 +85,7 @@ Marketplace provides a streamlined platform for buying, selling, and discovering
    ```
    Visit `http://localhost:8000` in your browser.
 
-### Running Tests
 
-```bash
-composer test
-```
 
 ---
 
