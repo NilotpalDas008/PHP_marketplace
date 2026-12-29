@@ -1,58 +1,204 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Marketplace
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+A local classifieds and marketplace web application built with **Laravel 13** and **Bootstrap 5**, allowing users to browse, filter, and post product and service listings by category and location.
 
-## About Laravel
+---
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## About the Project
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+Marketplace provides a streamlined platform for buying, selling, and discovering local services. Visitors can browse listings filtered by city and category, while registered users can create, edit, and manage their own listings with structured location and category hierarchies.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+### Key Features
 
-## Learning Laravel
+- **User Authentication**: Session-based registration, login, and logout (`AuthController`) protected by `guest` and `auth` middleware.
+- **Public Listing Feed & Filtering**: Paginated listings (9 per page) with clean slug-based filtering by **City** (`/city/{city}`), **Category** (`/category/{category}`), or **City + Category** (`/city/{city}/{category}`).
+- **Product & Service Listings**: Supports both `product` and `service` types with INR (`₹`) pricing and detailed listing pages (`/listings/{listing}`).
+- **Listing Management (CRUD)**: Authenticated users can create, view under **My Listings** (`/my-listings`), edit, and delete their own listings, enforced with server-side ownership checks (`403` on unauthorized access).
+- **Cascading Categories & Locations**: Dynamic client-side cascading dropdowns (`Category → Subcategory` and `Country → State → City → Area`) paired with relational server-side validation.
+- **Database Seeding & SQL Dump**: Includes `DatabaseSeeder` with sample Indian states, cities, areas, and categories, as well as a `database/marketplace.sql` dump.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+---
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## Tech Stack
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+- **Backend**: PHP `^8.3`, Laravel Framework `^13.17`
+- **Frontend**: Blade Templates, Bootstrap `5.3.3` (CDN), Vanilla JavaScript
+- **Database**: SQLite (default) or MySQL
 
-## Agentic Development
+---
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+## Setup Guide
+
+### Prerequisites
+
+- PHP `>= 8.3` with required Laravel extensions (`pdo`, `mbstring`, `openssl`, `tokenizer`, `xml`, `ctype`, `json`, `bcmath`)
+- [Composer](https://getcomposer.org/)
+- SQLite or MySQL
+
+### Installation
+
+1. **Navigate to the project directory**
+   ```bash
+   cd marketplace
+   ```
+
+2. **Install PHP dependencies**
+   ```bash
+   composer install
+   ```
+
+3. **Create the environment file and application key**
+   ```bash
+   cp .env.example .env
+   php artisan key:generate
+   ```
+
+4. **Configure the database**
+
+   - **Option A: SQLite (default in `.env.example`)**
+     ```bash
+     touch database/database.sqlite
+     ```
+   - **Option B: MySQL**
+     Update `.env` with your MySQL credentials:
+     ```env
+     DB_CONNECTION=mysql
+     DB_HOST=127.0.0.1
+     DB_PORT=3306
+     DB_DATABASE=marketplace
+     DB_USERNAME=root
+     DB_PASSWORD=your_password
+     ```
+     *(Optional)* Import the provided SQL dump into your MySQL database instead of running migrations/seeders:
+     ```bash
+     mysql -u root -p marketplace < database/marketplace.sql
+     ```
+
+5. **Run migrations and seed sample data**
+   ```bash
+   php artisan migrate --seed
+   ```
+
+6. **Start the development server**
+   ```bash
+   php artisan serve
+   ```
+   Visit `http://localhost:8000` in your browser.
+
+### Running Tests
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+composer test
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+---
 
-## Contributing
+## Folder Structure
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+```text
+marketplace/
+├── app/
+│   ├── Http/
+│   │   └── Controllers/
+│   │       ├── AuthController.php        # Registration, login, and logout
+│   │       ├── Controller.php            # Base controller
+│   │       └── ListingController.php     # Public browsing, filtering, and CRUD
+│   ├── Models/
+│   │   ├── Area.php
+│   │   ├── Category.php
+│   │   ├── City.php
+│   │   ├── Country.php
+│   │   ├── Listing.php                   # Core listing model and relationships
+│   │   ├── State.php
+│   │   ├── Subcategory.php
+│   │   └── User.php
+│   └── Providers/
+│       └── AppServiceProvider.php
+├── bootstrap/                            # Application bootstrap and cache
+├── config/                               # App, auth, database, session, and mail configs
+├── database/
+│   ├── factories/
+│   │   └── UserFactory.php
+│   ├── migrations/
+│   │   ├── 0001_01_01_000000_create_users_table.php
+│   │   ├── 0001_01_01_000001_create_cache_table.php
+│   │   ├── 0001_01_01_000002_create_jobs_table.php
+│   │   └── 2026_12_29_000000_create_marketplace_tables.php
+│   ├── seeders/
+│   │   └── DatabaseSeeder.php            # Seeds countries, states, cities, areas, categories
+│   └── marketplace.sql                   # MySQL database dump
+├── public/                               # Web server entry point (index.php)
+├── resources/
+│   └── views/
+│       ├── auth/
+│       │   ├── login.blade.php
+│       │   └── register.blade.php
+│       ├── layouts/
+│       │   └── app.blade.php             # Shared layout, navbar, Bootstrap 5.3, flash messages
+│       └── listings/
+│           ├── form.blade.php            # Create/edit form with cascading JS dropdowns
+│           ├── index.blade.php           # Home & filtered listing grid
+│           ├── mine.blade.php            # Authenticated user's listings
+│           └── show.blade.php            # Listing detail view
+├── routes/
+│   ├── console.php
+│   └── web.php                           # Public, guest, and auth route definitions
+├── storage/                              # Logs, compiled views, and framework cache
+├── .env.example                          # Environment configuration template
+├── artisan                               # Laravel CLI entry point
+└── composer.json                         # PHP dependencies and scripts
+```
 
-## Code of Conduct
+---
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+## High-Level Architecture Design
 
-## Security Vulnerabilities
+The application follows Laravel's **MVC (Model–View–Controller)** architecture with server-rendered Blade views and relational Eloquent models.
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+### System Flow
 
-## License
+```mermaid
+flowchart LR
+    Browser["Browser (Bootstrap 5 + Vanilla JS)"] -->|"HTTP Request"| Routes["routes/web.php"]
+    Routes -->|"guest / auth middleware"| AuthCtrl["AuthController"]
+    Routes -->|"public & auth routes"| ListCtrl["ListingController"]
+    AuthCtrl -->|"Eloquent ORM"| Models["Models (User, Listing, Taxonomy)"]
+    ListCtrl -->|"Eloquent ORM"| Models
+    Models -->|"SQL Queries"| DB[("SQLite / MySQL")]
+    AuthCtrl -->|"Blade Render"| Views["resources/views/*"]
+    ListCtrl -->|"Blade Render"| Views
+    Views -->|"HTML Response"| Browser
+```
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+### Architectural Layers
+
+1. **Routing & Middleware (`routes/web.php`)**
+   - **Public routes**: `/` (`home`), `/listings/{listing}`, `/category/{category:slug}`, `/city/{city:slug}`, and `/city/{city:slug}/{category:slug}` using route model binding.
+   - **Guest routes**: `/register` and `/login` guarded by `guest` middleware.
+   - **Authenticated routes**: `/logout`, `/my-listings`, and resource routes for `listings` (`create`, `store`, `edit`, `update`, `destroy`) guarded by `auth` middleware.
+
+2. **Controllers (`app/Http/Controllers/`)**
+   - `AuthController`: Validates credentials, creates users, manages session regeneration/invalidation.
+   - `ListingController`: Consolidates all public feed queries into a shared `list()` method, enforces ownership via `checkOwner()` on mutations, and validates hierarchical parent-child relationships (e.g., ensuring a selected `city_id` belongs to `state_id`).
+
+3. **Data Model (`app/Models/` & `database/migrations/`)**
+   - `Listing` is the central entity, belonging to `User` (cascade on delete) and referencing both a **Category hierarchy** (`Category` → `Subcategory`) and a **Location hierarchy** (`Country` → `State` → `City` → `Area`).
+
+```mermaid
+erDiagram
+    USERS ||--o{ LISTINGS : posts
+    CATEGORIES ||--o{ SUBCATEGORIES : has
+    CATEGORIES ||--o{ LISTINGS : classifies
+    SUBCATEGORIES ||--o{ LISTINGS : refines
+    COUNTRIES ||--o{ STATES : contains
+    STATES ||--o{ CITIES : contains
+    CITIES ||--o{ AREAS : contains
+    COUNTRIES ||--o{ LISTINGS : locates
+    STATES ||--o{ LISTINGS : locates
+    CITIES ||--o{ LISTINGS : locates
+    AREAS ||--o{ LISTINGS : locates
+```
+
+4. **Presentation (`resources/views/`)**
+   - `layouts/app.blade.php` provides the shared navigation bar, Bootstrap 5.3 styling, and alert/validation feedback.
+   - `listings/form.blade.php` embeds a lightweight JavaScript listener on `select[data-parent]` elements to dynamically filter child options (`Subcategory`, `State`, `City`, `Area`) when a parent selection changes.
