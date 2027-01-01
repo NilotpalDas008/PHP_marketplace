@@ -59,11 +59,7 @@ Marketplace provides a streamlined platform for buying, selling, and discovering
 
    Open `.env` and choose your database driver:
 
-   - **Option A: SQLite (quickest for local development)**
-     Ensure `.env` has `DB_CONNECTION=sqlite` (comment out any `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` lines), then create the database file:
-     ```bash
-     touch database/database.sqlite
-     ```
+   -
    - **Option B: MySQL**
      Start your local MySQL server first (e.g. on Ubuntu/WSL: `sudo service mysql start`), create the `marketplace` database if it does not exist, and set `.env`:
      ```env
