@@ -1,6 +1,8 @@
 # Marketplace
 
-A local classifieds and marketplace web application built with **Laravel 13**  allowing users to browse, filter, and post product and service listings by category and location.
+A local classifieds and marketplace web application built with **Laravel 13** and **Tailwind CSS**, allowing users to browse, filter, and post product and service listings by category and location.
+
+**Live Demo:** https://php-marketplace.onrender.com/
 
 ---
 
@@ -22,8 +24,8 @@ Marketplace provides a streamlined platform for buying, selling, and discovering
 ## Tech Stack
 
 - **Backend**: PHP `^8.3`, Laravel Framework `^13.17`
-- **Frontend**: Blade Templates, Bootstrap `5.3.3` (CDN), Vanilla JavaScript
-- **Database**: SQLite (default) or MySQL
+- **Frontend**: Blade Templates, Tailwind CSS (Play CDN), Vanilla JavaScript
+- **Database**: SQLite (default in `.env.example`) or MySQL
 
 ---
 
@@ -53,14 +55,17 @@ Marketplace provides a streamlined platform for buying, selling, and discovering
    php artisan key:generate
    ```
 
-4. **Configure the database**
+4. **Configure `.env` and the database**
 
-   - **Option A: SQLite (default in `.env.example`)**
+   Open `.env` and choose your database driver:
+
+   - **Option A: SQLite (quickest for local development)**
+     Ensure `.env` has `DB_CONNECTION=sqlite` (comment out any `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` lines), then create the database file:
      ```bash
      touch database/database.sqlite
      ```
    - **Option B: MySQL**
-     Update `.env` with your MySQL credentials:
+     Start your local MySQL server first (e.g. on Ubuntu/WSL: `sudo service mysql start`), create the `marketplace` database if it does not exist, and set `.env`:
      ```env
      DB_CONNECTION=mysql
      DB_HOST=127.0.0.1
@@ -79,11 +84,11 @@ Marketplace provides a streamlined platform for buying, selling, and discovering
    php artisan migrate --seed
    ```
 
-6. **Start the development server**
+6. **Start the local development server**
    ```bash
    php artisan serve
    ```
-   Visit `http://localhost:8000` in your browser.
+   Open `http://localhost:8000` in your browser (or view the live deployment at https://php-marketplace.onrender.com/).
 
 
 
@@ -154,16 +159,19 @@ The application follows Laravel's **MVC (Model–View–Controller)** architectu
 ### System Flow
 
 ```mermaid
-flowchart LR
-    Browser["Browser (Bootstrap 5 + Vanilla JS)"] -->|"HTTP Request"| Routes["routes/web.php"]
-    Routes -->|"guest / auth middleware"| AuthCtrl["AuthController"]
-    Routes -->|"public & auth routes"| ListCtrl["ListingController"]
-    AuthCtrl -->|"Eloquent ORM"| Models["Models (User, Listing, Taxonomy)"]
-    ListCtrl -->|"Eloquent ORM"| Models
-    Models -->|"SQL Queries"| DB[("MySQL")]
-    AuthCtrl -->|"Blade Render"| Views["resources/views/*"]
-    ListCtrl -->|"Blade Render"| Views
-    Views -->|"HTML Response"| Browser
+flowchart TD
+    Browser["Browser"] -->|"HTTP Request"| Routes["Routes"]
+
+    subgraph MVC["MVC Architecture"]
+        Routes --> Middlewares["Middlewares"]
+        Middlewares --> Controllers["Controllers"]
+        Controllers -->|"read/write"| Model["Model"]
+        Controllers -->|"data"| View["View"]
+    end
+
+    Middlewares -->|"Session"| SQL[("SQL")]
+    Model --> SQL
+    View -->|"HTML response"| Browser
 ```
 
 ### Architectural Layers
